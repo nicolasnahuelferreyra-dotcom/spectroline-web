@@ -84,10 +84,6 @@
           "['Tipo de color',v('colorType')]"
         ],
         [
-          "['Terminación',v('finish')]]:[",
-          "['Terminación',v('finish')]]:["
-        ],
-        [
           "$('finish').value,mode===0",
           "(auto?$('colorType').value+' · ':'')+$('finish').value,mode===0"
         ]
@@ -159,16 +155,99 @@
             border-radius:10px;
             font-weight:700;
           }
+
+          #sr-amount-help {
+            display:block;
+            color:#58717e;
+            font-size:12px;
+            line-height:1.4;
+            margin-top:7px;
+          }
         </style>
+      `;
+
+      const correccionCantidad = `
+        <script>
+        (function(){
+
+          function corregirCantidad(){
+
+            const campo =
+              document.getElementById('amount');
+
+            if(!campo) return;
+
+            const automotor =
+              !!document.getElementById('colorType');
+
+            const kilos =
+              !automotor &&
+              typeof kg === 'function' &&
+              kg();
+
+            const placeholder = automotor
+              ? 'Ej.: 500'
+              : kilos
+                ? 'Ej.: 20'
+                : 'Ej.: 4';
+
+            const mensaje = automotor
+              ? 'Ingresá la cantidad de pintura en gramos.'
+              : kilos
+                ? 'Ingresá la cantidad necesaria en kilos.'
+                : 'Ingresá los litros o utilizá la calculadora.';
+
+            if(campo.placeholder !== placeholder){
+              campo.placeholder = placeholder;
+            }
+
+            let ayuda =
+              document.getElementById('sr-amount-help');
+
+            if(!ayuda){
+              ayuda = document.createElement('small');
+              ayuda.id = 'sr-amount-help';
+              campo.insertAdjacentElement('afterend',ayuda);
+            }
+
+            if(ayuda.textContent !== mensaje){
+              ayuda.textContent = mensaje;
+            }
+
+          }
+
+          corregirCantidad();
+
+          document.addEventListener(
+            'DOMContentLoaded',
+            corregirCantidad
+          );
+
+          document.addEventListener(
+            'change',
+            corregirCantidad
+          );
+
+          const observer = new MutationObserver(
+            corregirCantidad
+          );
+
+          observer.observe(document.body,{
+            childList:true,
+            subtree:true
+          });
+
+        })();
+        <\/script>
       `;
 
       return html.replace(
         /<\/html>\s*$/i,
         ""
-      ) + estilos + "</html>";
+      ) + estilos + correccionCantidad + "</html>";
     }
   };
 
-  console.log("Spectroline | Proyecto V2 cargado.");
+  console.log("Spectroline | Proyecto V2.1 cargado.");
 
 })();
