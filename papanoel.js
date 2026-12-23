@@ -1,5 +1,6 @@
 (()=>{
 window.SLNoelStop?.();
+
 const D=document;
 let active=null,interval,retry;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,9 +17,11 @@ function play(){
 
 active?.remove();
 
-if(location.pathname!=="/" ||
+if(
+location.pathname!=="/" ||
 motion.matches ||
-Date.now()>=Date.UTC(2026,11,26,3))return;
+Date.now()>=Date.UTC(2026,11,26,3)
+)return;
 
 let oferta=findOffer();
 if(!oferta)return;
@@ -31,7 +34,18 @@ canvas.width=480;
 canvas.height=440;
 canvas.setAttribute("aria-hidden","true");
 
-canvas.style.cssText="position:fixed!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483647!important;pointer-events:none!important;left:0;bottom:auto!important;width:clamp(110px,16vw,170px);height:auto!important;background:transparent!important";
+canvas.style.cssText=
+"position:fixed!important;"+
+"display:block!important;"+
+"visibility:visible!important;"+
+"opacity:1!important;"+
+"z-index:2147483647!important;"+
+"pointer-events:none!important;"+
+"left:0;"+
+"bottom:auto!important;"+
+"width:clamp(110px,16vw,170px)!important;"+
+"height:auto!important;"+
+"background:transparent!important";
 
 D.body.append(canvas);
 active=canvas;
@@ -45,19 +59,26 @@ skin=["#ffe3b0","#ffad7a","#cb5246"],
 green=["#45c5a0","#08765c","#023731"];
 
 function ball(x,y,w,h,color,a=0){
+
 c.save();
 c.translate(x,y);
 c.rotate(a);
 c.scale(w,h);
-let g=c.createRadialGradient(-.32,-.46,.02,-.22,-.29,1.31);
+
+let g=c.createRadialGradient(
+-.32,-.46,.02,-.22,-.29,1.31
+);
+
 g.addColorStop(0,color[0]);
 g.addColorStop(.62,color[1]);
 g.addColorStop(1,color[2]);
+
 c.fillStyle=g;
 c.beginPath();
 c.arc(0,0,1,0,7);
 c.fill();
 c.restore();
+
 }
 
 function frame(now){
@@ -72,40 +93,81 @@ return canvas.remove();
 
 let rect=oferta.getBoundingClientRect();
 
+/* POSICION ADAPTADA A CELULARES */
+
+let mobile=innerWidth<=768;
+
+let top=mobile
+?Math.max(0,Math.min(
+rect.bottom-75,
+innerHeight-canvas.offsetHeight-15
+))
+:rect.bottom-75;
+
 canvas.style.setProperty(
-'top',`${rect.bottom-75}px`,'important'
+'top',`${top}px`,'important'
 );
 
 canvas.style.setProperty(
 'visibility',
-rect.bottom<0||rect.top>innerHeight?'hidden':'visible',
+rect.bottom<0||rect.top>innerHeight
+?'hidden':'visible',
 'important'
 );
 
-let w=canvas.offsetWidth,W=innerWidth,
+let w=canvas.offsetWidth,
+W=innerWidth,
 x,y=0,squash=1;
 
 let clamp=v=>Math.max(0,Math.min(1,v));
+
 let landing=W-w*.95,
 middle=W*.48-w*.5;
 
+/* CAIDA DE SUPERHEROE */
+
 if(t<1.1){
+
 let p=t/1.1;
+
 x=W+(landing-W)*p;
 y=-innerHeight*(1-p*p);
+
 }
+
+/* ATERRIZAJE */
+
 else if(t<2){
+
 x=landing;
-squash=1-.38*Math.sin(Math.PI*(t-1.1)/.9);
+squash=1-.38*Math.sin(
+Math.PI*(t-1.1)/.9
+);
+
 }
+
+/* CORRER */
+
 else if(t<5){
+
 x=landing+(middle-landing)*clamp((t-2)/3);
+
 }
+
+/* SALUDAR Y BAILAR */
+
 else if(t<10){
+
 x=middle;
+
 }
+
+/* MOONWALK */
+
 else{
+
 x=middle+(-w-middle)*clamp((t-10)/5);
+
 }
 
 canvas.style.transform=
@@ -155,6 +217,8 @@ ball(dx,dy-14,13,5,white,z*.3);
 leg(-1);
 leg(1);
 
+/* BOLSA Y REGALOS */
+
 c.save();
 c.translate(51,-84+3*cos(phase));
 c.rotate(.11+.06*step);
@@ -176,6 +240,7 @@ ball(-5,-20,7,4,gold,.5);
 ball(5,-20,7,4,gold,-.5);
 
 c.restore();
+
 }
 
 ball(0,4,43,43,green,-.3);
@@ -199,11 +264,18 @@ Math.hypot(ax-bx,ay-by)/2+5,
 12,red,a
 );
 
-ball(bx+10*cos(a),by+10*sin(a),6,14,white,a);
+ball(
+bx+10*cos(a),
+by+10*sin(a),
+6,14,white,a
+);
+
 ball(bx,by,12,14,green,a-1.57);
 ball(bx+9,by+3,5,7,green,-.6);
 
 }
+
+/* CUERPO */
 
 ball(-3,-60,42,43,red,-.18);
 ball(-1,-35,39,10,white);
@@ -212,6 +284,8 @@ ball(-18,-51,11,10,gold);
 ball(-18,-51,6,5,dark);
 ball(-24,-70,4,4,gold);
 ball(21,-85,17,13,red);
+
+/* CABEZA */
 
 c.save();
 
@@ -231,7 +305,8 @@ for(let i=-4;i<=4;i++)
 ball(i*9,-22+i*i*.17,10,11,white);
 
 let angle=-.74*(1-wave),
-f=sin(angle),r=cos(angle);
+f=sin(angle),
+r=cos(angle);
 
 ball(5*f,36,39,30,white);
 
@@ -266,6 +341,8 @@ ball(f*37,14,11,9,skin);
 
 c.restore();
 
+/* BRAZOS */
+
 arm(
 26,-77,
 dancing?65:13,
@@ -274,6 +351,7 @@ dancing?-100+22*step:-72+3*step
 
 let bx=-46+19*step*(1-wave)
 -wave*(22+14*sin(14*t)),
+
 by=-57-10*step*(1-wave)-wave*53;
 
 arm(
@@ -281,6 +359,8 @@ arm(
 dancing?-65:bx,
 dancing?-100-22*step:by
 );
+
+/* DESTELLOS */
 
 for(let i=0;i<10;i++){
 
@@ -306,16 +386,17 @@ requestAnimationFrame(frame);
 
 }
 
-/* ACTIVACION AL LLEGAR A LA OFERTA NAVIDEÑA */
+/* ACTIVACION PC Y MOBILE */
 
 let observer;
 let visible=false;
 let lastPlay=-Infinity;
 let attempts=0;
+let ofertaActual=null;
 
 function activarNoel(){
 
-if(!visible || D.hidden)return;
+if(!visible||D.hidden)return;
 if(motion.matches)return;
 
 if(Date.now()>=Date.UTC(2026,11,26,3))
@@ -330,6 +411,42 @@ play();
 
 }
 
+/* DETECCION ADICIONAL PARA CELULARES */
+
+function comprobarOferta(){
+
+if(!ofertaActual?.isConnected){
+
+observer?.disconnect();
+ofertaActual=findOffer();
+
+if(ofertaActual)
+observer?.observe(ofertaActual);
+
+}
+
+if(!ofertaActual)return;
+
+let rect=ofertaActual.getBoundingClientRect();
+
+let altoVisible=Math.min(
+rect.bottom,innerHeight
+)-Math.max(rect.top,0);
+
+visible=altoVisible>20;
+
+if(visible){
+
+activarNoel();
+
+}else{
+
+active?.remove();
+
+}
+
+}
+
 window.SLNoelPlay=activarNoel;
 
 window.SLNoelStop=()=>{
@@ -338,6 +455,14 @@ clearInterval(interval);
 clearTimeout(retry);
 
 observer?.disconnect();
+
+window.removeEventListener(
+"scroll",comprobarOferta
+);
+
+window.removeEventListener(
+"resize",comprobarOferta
+);
 
 active?.remove();
 
@@ -351,9 +476,9 @@ motion.matches ||
 Date.now()>=Date.UTC(2026,11,26,3)
 )return;
 
-const oferta=findOffer();
+ofertaActual=findOffer();
 
-if(!oferta){
+if(!ofertaActual){
 
 if(++attempts<120)
 retry=setTimeout(init,250);
@@ -362,28 +487,37 @@ return;
 
 }
 
-observer=new IntersectionObserver(entries=>{
+if("IntersectionObserver" in window){
 
-visible=entries[0].isIntersecting;
+observer=new IntersectionObserver(
+comprobarOferta,
+{
+threshold:0.01,
+rootMargin:"0px"
+}
+);
 
-if(visible){
-
-activarNoel();
-
-}else{
-
-active?.remove();
+observer.observe(ofertaActual);
 
 }
 
-},{
-threshold:0,
-rootMargin:"-15% 0px -15% 0px"
-});
+window.addEventListener(
+"scroll",
+comprobarOferta,
+{passive:true}
+);
 
-observer.observe(oferta);
+window.addEventListener(
+"resize",
+comprobarOferta,
+{passive:true}
+);
 
-interval=setInterval(activarNoel,1000);
+interval=setInterval(
+comprobarOferta,1000
+);
+
+comprobarOferta();
 
 }
 
