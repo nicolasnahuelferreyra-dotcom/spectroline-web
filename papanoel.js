@@ -14,8 +14,8 @@ D.body.append(canvas);active=canvas;
 const mobile=innerWidth<=768, fixedWidth=innerWidth, fixedHeight=innerHeight;
 if(mobile){
  canvas.style.setProperty('width','110px','important');
- canvas.style.setProperty('top','auto','important');
- canvas.style.setProperty('bottom','20px','important');
+ canvas.style.setProperty('top',Math.round(fixedHeight*0.48)+'px','important');
+ canvas.style.setProperty('bottom','auto','important');
 }
 let {sin,cos,PI}=Math,red=["#ff6752","#db1424","#73091f"],white=["#fff","#fff6e9","#c9acaa"],dark=["#53505b","#292331","#100e19"],gold=["#fff7b2","#ffb02a","#ad4e03"],skin=["#ffe3b0","#ffad7a","#cb5246"],green=["#45c5a0","#08765c","#023731"]
 function ball(x,y,w,h,color,a=0){
@@ -36,10 +36,11 @@ c.restore()
 function frame(now){
 let t=(now-start)/1000
 if(t>=15||!canvas.isConnected)return canvas.remove()
-if(!oferta.isConnected)return canvas.remove();
+if(!mobile && !oferta.isConnected)return canvas.remove();
+if(D.hidden || location.pathname!=='/' || motion.matches || Date.now()>=Date.UTC(2026,11,26,3))return canvas.remove();
 let rect=oferta.getBoundingClientRect();
 if(!mobile) canvas.style.setProperty('top',`${rect.bottom-75}px`,'important');
-canvas.style.setProperty('visibility',rect.bottom<0||rect.top>innerHeight?'hidden':'visible','important');
+if(!mobile) canvas.style.setProperty('visibility',rect.bottom<0||rect.top>innerHeight?'hidden':'visible','important');
 let w=canvas.offsetWidth,W=mobile?fixedWidth:innerWidth, x,y=0, squash=1;
 let clamp=v=>Math.max(0,Math.min(1,v));
 let landing=W-w*.95, middle=W*.48-w*.5;
@@ -150,10 +151,12 @@ requestAnimationFrame(frame)
 let attempts=0, ofertaActual=null, lastPlay=-Infinity;
 function comprobarOferta(){
  if(!ofertaActual?.isConnected) ofertaActual=findOffer();
- if(!ofertaActual || D.hidden || motion.matches || Date.now()>=Date.UTC(2026,11,26,3)) {active?.remove();return;}
+ if(D.hidden || motion.matches || Date.now()>=Date.UTC(2026,11,26,3) || location.pathname!=='/') {active?.remove();return;}
+ if(!ofertaActual)return;
+ if(innerWidth<=768 && active?.isConnected)return;
  const r=ofertaActual.getBoundingClientRect();
- const visible=Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>20;
- if(!visible){active?.remove();return;}
+ const visible=Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>(innerWidth<=768?Math.min(100,r.height*0.25):20);
+ if(!visible){if(innerWidth>768)active?.remove();return;}
  if(performance.now()-lastPlay>=75000){lastPlay=performance.now();play();}
 }
 window.SLNoelPlay=comprobarOferta;
