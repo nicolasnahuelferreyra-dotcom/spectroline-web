@@ -6,6 +6,8 @@
 
   const COUPON = 'BIENVENIDA10';
   const DISCOUNT = 0.10;
+  const MIN_PURCHASE = 30000;
+  const MAX_DISCOUNT = 15000;
 
   clearInterval(window.srCouponPreviewTimer);
   window.srCouponPreviewObserver?.disconnect();
@@ -102,6 +104,51 @@
       line-height: 1.5;
     }
 
+    .sr-cp-progress {
+      width: 100%;
+      height: 8px;
+      background: #c9e5d3;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 12px 0 5px;
+    }
+
+    .sr-cp-progress-fill {
+      height: 100%;
+      background: linear-gradient(
+        90deg,#198754,#42b883
+      );
+      border-radius: 20px;
+      transition: width .35s ease;
+    }
+
+    .sr-cp-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .sr-cp-max {
+      background: #d9f0df;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    .sr-cp-warning {
+      background: #fff7e5;
+      border: 1px solid #ead6a6;
+      color: #856404;
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 8px 0;
+    }
+
     @media(max-width:380px) {
       .sr-coupon-preview {
         padding: 12px;
@@ -177,6 +224,9 @@
       return;
     }
 
+    // Evitar mostrar el simulador si ya existe
+    // un descuento real aplicado.
+
     const coupon = findVisible(
       '.js-coupon-discount-row[data-coupon-row="non-shipping"]'
     );
@@ -187,6 +237,8 @@
       panel?.remove();
       return;
     }
+
+    // Identificar productos del carrito.
 
     const items = [...document.querySelectorAll(
       '.js-cart-item-subtotal'
@@ -205,28 +257,64 @@
       el?.innerText || ''
     ).join(' ');
 
+    // Detectar el kit en oferta.
+
     const hasKit =
-      /kit.*impermeabilizante.*luce/i.test(cartText);
+      /kit[\s\S]*?impermeabilizante[\s\S]*?luce/i
+        .test(cartText);
+
+    // Detectar otras promociones visibles.
 
     const promotion = findVisible(
       '.js-total-promotions'
     );
 
-    const hasPromotion = promotion &&
-      parseMoney(promotion.innerText) > 0;
+    const hasPromotion = !!(
+      promotion &&
+      parseMoney(promotion.innerText) > 0
+    );
 
-    const discount =
+    // Condiciones económicas del cupón.
+
+    const meetsMinimum = subtotal > MIN_PURCHASE;
+
+    const missing = Math.max(
+      0,
+      Math.round(
+        (MIN_PURCHASE - subtotal + 0.01) * 100
+      ) / 100
+    );
+
+    const progress = Math.min(
+      100,
+      subtotal / MIN_PURCHASE * 100
+    );
+
+    const rawDiscount =
       Math.round(subtotal * DISCOUNT * 100) / 100;
 
-    const estimated =
-      Math.max(0, total - discount);
+    const discount = meetsMinimum
+      ? Math.min(MAX_DISCOUNT, rawDiscount)
+      : 0;
+
+    // El descuento se calcula únicamente sobre
+    // los productos, nunca sobre el envío.
+
+    const estimated = Math.max(
+      0,
+      Math.round((total - discount) * 100) / 100
+    );
+
+    const reachedMaximum =
+      meetsMinimum && discount >= MAX_DISCOUNT;
 
     const state = [
       subtotal,
       total,
       hasKit,
       identified,
-      !!hasPromotion
+      hasPromotion,
+      meetsMinimum
     ].join('|');
 
     if (panel?.dataset.state === state &&
@@ -246,7 +334,62 @@
       </div>
     `;
 
-    if (hasKit || hasPromotion || !identified) {
+    // CASO 1: Productos en promoción.
+
+    if (hasKit || hasPromotion) {
+
+      panel.innerHTML += `
+        <div class="sr-cp-warning">
+          <strong>Tu carrito contiene promociones.</strong>
+          <br>
+          El cupón de bienvenida no es acumulable
+          con otras ofertas.
+          <br>
+          La disponibilidad del descuento se
+          confirmará al finalizar la compra.
+        </div>
+      `;
+
+    // CASO 2: No alcanza la compra mínima.
+
+    } else if (!meetsMinimum) {
+
+      panel.innerHTML += `
+        <div>
+          <strong>
+            ¡Estás cerca de obtener tu 10% OFF!
+          </strong>
+        </div>
+
+        <div class="sr-cp-row">
+          <span>Agregá al menos:</span>
+
+          <strong class="sr-cp-price">
+            ${money(missing)}
+          </strong>
+        </div>
+
+        <div class="sr-cp-progress">
+          <div
+            class="sr-cp-progress-fill"
+            style="width:${progress}%">
+          </div>
+        </div>
+
+        <div class="sr-cp-progress-label">
+          <span>${money(subtotal)}</span>
+          <span>Más de $30.000</span>
+        </div>
+
+        <div class="sr-cp-note">
+          Superá los $30.000 en productos
+          para acceder a tu descuento de bienvenida.
+        </div>
+      `;
+
+    // CASO 3: No se pudieron identificar los productos.
+
+    } else if (!identified) {
 
       panel.innerHTML += `
         <div>
@@ -260,12 +403,17 @@
         </div>
       `;
 
+    // CASO 4: Compra potencialmente elegible.
+
     } else {
 
       panel.innerHTML += `
         <div class="sr-cp-row">
           <span>Descuento estimado del 10%</span>
-          <strong>− ${money(discount)}</strong>
+
+          <strong>
+            − ${money(discount)}
+          </strong>
         </div>
 
         <div class="sr-cp-row sr-cp-total">
@@ -278,27 +426,52 @@
           </strong>
         </div>
       `;
+
+      if (reachedMaximum) {
+
+        panel.innerHTML += `
+          <div class="sr-cp-max">
+            ✓ Alcanzaste el descuento máximo
+            de $15.000.
+          </div>
+        `;
+      }
     }
 
+    // Mostrar el código cuando se supera el mínimo
+    // y no se detectan promociones incompatibles.
+
+    if (meetsMinimum && !hasKit && !hasPromotion) {
+
+      panel.innerHTML += `
+        <div class="sr-cp-code">
+          <strong>${COUPON}</strong>
+
+          <button
+            type="button"
+            class="sr-cp-copy">
+            COPIAR
+          </button>
+        </div>
+
+        <div class="sr-cp-note">
+          Ingresá el cupón en
+          <strong>Código de descuento</strong>
+          después de tocar Iniciar compra.
+        </div>
+      `;
+    }
+
+    // Condiciones visibles en todos los casos.
+
     panel.innerHTML += `
-      <div class="sr-cp-code">
-        <strong>${COUPON}</strong>
-
-        <button type="button" class="sr-cp-copy">
-          COPIAR
-        </button>
-      </div>
-
       <div class="sr-cp-note">
-        Ingresá el cupón en
-        <strong>Código de descuento</strong>
-        después de tocar Iniciar compra.
-
-        <br><br>
-
         Exclusivo para primeras compras elegibles.
+        Compras superiores a $30.000.
+        Tope de descuento: $15.000.
         No acumulable con otras promociones.
         No incluye descuento en el envío.
+        Sujeto a validación al finalizar la compra.
       </div>
     `;
 
@@ -308,33 +481,37 @@
 
     const btn = panel.querySelector('.sr-cp-copy');
 
-    btn.onclick = async () => {
+    if (btn) {
 
-      try {
+      btn.onclick = async () => {
 
-        await navigator.clipboard.writeText(COUPON);
+        try {
 
-        btn.textContent = '✓ COPIADO';
+          await navigator.clipboard.writeText(COUPON);
 
-      } catch {
+          btn.textContent = '✓ COPIADO';
 
-        btn.textContent = 'COPIÁ EL CÓDIGO';
+        } catch {
 
-        const range = document.createRange();
+          btn.textContent = 'COPIÁ EL CÓDIGO';
 
-        range.selectNodeContents(
-          panel.querySelector('.sr-cp-code strong')
-        );
+          const range = document.createRange();
 
-        const selection = window.getSelection();
+          range.selectNodeContents(
+            panel.querySelector('.sr-cp-code strong')
+          );
 
-        selection.removeAllRanges();
-        selection.addRange(range);
-      }
-    };
+          const selection = window.getSelection();
+
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      };
+    }
   }
 
   function start() {
+
     clearInterval(window.srCouponPreviewTimer);
 
     window.srCouponPreviewTimer = setInterval(
@@ -344,15 +521,18 @@
     update();
 
     console.log(
-      'Spectroline: simulador de cupón instalado.'
+      'Spectroline: simulador de cupón V3 instalado.'
     );
   }
 
   if (document.readyState === 'loading') {
+
     document.addEventListener(
       'DOMContentLoaded',start,{once:true}
     );
+
   } else {
+
     start();
   }
 
