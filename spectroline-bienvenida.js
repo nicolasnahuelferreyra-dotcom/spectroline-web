@@ -175,6 +175,11 @@
       margin-top: 14px;
     }
 
+    #sr-welcome .sr-welcome-terms strong {
+      color: #334155;
+      font-weight: 700;
+    }
+
     #sr-welcome .sr-welcome-continue {
       background: none;
       border: 0;
@@ -195,6 +200,7 @@
         opacity:0;
         transform:translateY(25px) scale(.95);
       }
+
       to {
         opacity:1;
         transform:translateY(0) scale(1);
@@ -230,6 +236,7 @@
   document.head.appendChild(style);
 
   function showWelcome() {
+
     if (document.getElementById('sr-welcome')) return;
 
     try {
@@ -286,9 +293,21 @@
         </div>
 
         <div class="sr-welcome-terms">
+
           Exclusivo para primeras compras online.<br>
+
+          Compras superiores a
+          <strong>$30.000.</strong><br>
+
+          Tope de descuento:
+          <strong>$15.000.</strong><br>
+
           No acumulable con otras promociones.<br>
-          Sujeto a las condiciones del cupón.
+
+          No incluye descuento en el envío.<br>
+
+          Sujeto a validación al finalizar la compra.
+
         </div>
 
         <button type="button"
@@ -306,9 +325,11 @@
     );
 
     if (logo) {
+
       const src = logo.currentSrc || logo.src;
 
       if (src) {
+
         const img = document.createElement('img');
 
         img.src = src;
@@ -337,12 +358,17 @@
     let closed = false;
 
     function close() {
+
       if (closed) return;
+
       closed = true;
 
       popup.remove();
+
       document.body.style.overflow = previousOverflow;
+
       previousFocus?.focus?.();
+
       window.srWelcomeClose = null;
     }
 
@@ -355,48 +381,67 @@
       .onclick = close;
 
     popup.addEventListener('click', e => {
+
       if (e.target === popup) close();
+
     });
 
     popup.addEventListener('keydown', e => {
+
       if (e.key === 'Escape') close();
 
       if (e.key === 'Tab') {
+
         const buttons = [
-          ...popup.querySelectorAll('button:not(:disabled)')
+          ...popup.querySelectorAll(
+            'button:not(:disabled)'
+          )
         ];
 
         const first = buttons[0];
         const last = buttons[buttons.length - 1];
 
-        if (e.shiftKey &&
-            document.activeElement === first) {
+        if (
+          e.shiftKey &&
+          document.activeElement === first
+        ) {
+
           e.preventDefault();
           last.focus();
 
-        } else if (!e.shiftKey &&
-                   document.activeElement === last) {
+        } else if (
+          !e.shiftKey &&
+          document.activeElement === last
+        ) {
+
           e.preventDefault();
           first.focus();
+
         }
       }
     });
 
-    const btn = popup.querySelector('.sr-welcome-copy');
+    const btn = popup.querySelector(
+      '.sr-welcome-copy'
+    );
 
     btn.onclick = async () => {
+
       try {
+
         await navigator.clipboard.writeText(COUPON);
 
         btn.textContent = '✓ CUPÓN COPIADO';
+
         btn.style.background = '#198754';
 
-        popup.querySelector('.sr-welcome-instructions')
-          .innerHTML = `
-            <strong>¡Tu cupón está listo!</strong><br>
-            Pegalo en «Agregar cupón de descuento»
-            al finalizar tu compra.
-          `;
+        popup.querySelector(
+          '.sr-welcome-instructions'
+        ).innerHTML = `
+          <strong>¡Tu cupón está listo!</strong><br>
+          Pegalo en «Agregar cupón de descuento»
+          al finalizar tu compra.
+        `;
 
         btn.disabled = true;
 
@@ -404,6 +449,7 @@
           .focus();
 
       } catch {
+
         btn.textContent = 'SELECCIONÁ Y COPIÁ EL CÓDIGO';
 
         const range = document.createRange();
@@ -413,8 +459,11 @@
         );
 
         const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
       }
     };
 
@@ -422,14 +471,23 @@
   }
 
   function start() {
-    window.srWelcomeTimer = setTimeout(showWelcome,5000);
+
+    window.srWelcomeTimer = setTimeout(
+      showWelcome,5000
+    );
+
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded',start,{
-      once:true
-    });
+
+    document.addEventListener(
+      'DOMContentLoaded',start,{once:true}
+    );
+
   } else {
+
     start();
+
   }
+
 })();
