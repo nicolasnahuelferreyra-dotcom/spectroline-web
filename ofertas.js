@@ -1,1 +1,292 @@
-(()=>{"use strict";const e=window.SL_DEMO,t=document;if(!e&&"/"!=location.pathname)return;const n=t.getElementById("ns-section-product-list_1797563994013")||[...t.querySelectorAll(".section-featured-home,section")].find(e=>e.querySelector(".products-list-slider")&&/ofertas? de la semana/i.test(e.textContent));if(!n)return;const o=(e,t)=>e.querySelector(t),i=(e,t)=>[...e.querySelectorAll(t)],a=i(n,".heading-block,h1,h2,h3,h4").find(e=>/^ofertas? de la semana$/i.test(e.textContent.trim().replace(/\s+/g," "))),r=o(n,".products-list-slider");if(!r||!a)return;window.SLofertasStop?.();let s,c=0;window.SLofertasStop=()=>clearTimeout(s),function n(){const p=e||function(){const e=[],n=new Set;for(const a of[...i(r,".product-item"),...i(t,".product-item")]){const t=i(a,"a[href]").find(e=>e.origin===location.origin&&e.pathname.startsWith("/productos/"));if(!t||n.has(t.pathname))continue;const r=i(a,"img").find(e=>!/logo/i.test(e.alt+" "+e.className));if(!r)continue;const s=r.dataset.src||r.currentSrc||r.src;if(!s||/placeholder|transparent|^data:|\{width\}/i.test(s))continue;const c=(o(a,".product-item-name,.js-item-name")?.textContent||r.alt||t.title).trim().replace(/\s+/g," ");if(!c)continue;let p;try{p=Object.values(JSON.parse(a.dataset.variants||o(a,"[data-variants]")?.dataset.variants||"[]"))}catch{continue}if(p.length>1)continue;const l=p[0];if(l&&([!1,"false"].includes(l.available)||[0,"0"].includes(l.stock)))continue;const d=e=>Number((o(a,e)?.textContent||"").replace(/[^0-9.,]/g,"").replace(/\./g,"").replace(",",".")),m=Number(l?.price_number)||d(".sk-precio,.js-price-display,.js-item-price"),g=Number(l?.compare_at_price_number)||d(".sk-anterior,del,s,.js-compare-price-display");if(g>m&&m>0&&(n.add(t.pathname),e.push({name:c,photo:s,now:m,old:g,url:t.href,tag:c.split(" ").slice(0,3).join(" ")}),3===e.length))break}return e}(),l=p.find(e=>/luce/i.test(e.name)),d=e?p.filter(e=>/luce|renová|renova/i.test(e.name)).slice(0,2):[{name:"Kit Renová tu Casa · 3 Látex Cremar + Accesorios",photo:"https://dcdn-us.mitiendanube.com/stores/008/569/152/products/kitlatex-ef7f91c3aaef204e7617983020194943-640-0.webp",old:4e4,now:34e3,url:"/productos/kit-renova-tu-casa-3-latex-cremar/",tag:"Renová tu casa",category:"Hogar y obra"},...l?[l]:[]];if(d.length<2)return void(++c<30?s=setTimeout(n,500):console.info("Spectroline: falta la oferta Luce. Se conserva el bloque original."));const m=t.createElement("div"),g=m.attachShadow({mode:"open"});g.innerHTML='<style>:host{display:block;width:100%;grid-column:1/-1;flex:0 0 100%;container-type:inline-size;color:#08334d;font:16px Arial,sans-serif}*{box-sizing:border-box}button,a{font:inherit;cursor:pointer}button{background:none;border:none;color:inherit}main{max-width:1060px;margin:24px auto 36px;padding:0 12px}header,nav,.money,a,.stop{display:flex;align-items:center}header{justify-content:space-between;margin-bottom:19px}h2{margin:0;font-size:clamp(24px,3.4cqw,39px);font-weight:850}h2 span{position:relative;z-index:0}h2 span:after{content:"";position:absolute;bottom:3px;height:26%;background:#ffcb27;left:0;right:0;z-index:-1}.stop{gap:8px;font-size:13px;font-weight:bold;padding:10px}.stop svg{width:14px;height:14px;fill:currentColor}article{display:grid;grid-template-columns:46% 54%;background:linear-gradient(120deg,#105575,#062a44 90%);border-radius:25px;overflow:hidden;box-shadow:0 14px 32px #082d4915;color:white}figure{margin:0;background:white;position:relative;display:grid;place-items:center;min-height:400px}figure:after{content:"";position:absolute;right:-1px;top:0;height:100%;width:13%;background:linear-gradient(100deg,#ffc928 48%,#0c425f 49%);clip-path:polygon(90% 0,100% 0,100% 100%,0 100%)}img{width:84%;margin-right:9%;height:355px;object-fit:contain}section{padding:42px 8% 42px 6%;display:flex;flex-direction:column;justify-content:center}.label{color:#ffcf3d;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}h3{font-size:clamp(26px,3.1cqw,36px);line-height:1.1;margin:14px 0 24px;overflow-wrap:anywhere}del{color:#c1d5df;font-size:18px}.money{gap:14px;flex-wrap:wrap;margin:4px 0 8px}strong{font-size:clamp(36px,4.8cqw,54px)}b{font-size:14px;padding:6px 10px;border-radius:7px;color:#073f36;background:#8eeac7}small{font-size:16px;color:#abf0d7;font-weight:bold}a{justify-content:space-between;padding:16px 21px;background:#ffca29;color:#052d46;text-decoration:none;border-radius:12px;margin-top:26px;font-weight:800}nav{margin-top:16px;gap:10px}nav button{flex:1;min-width:0;padding:14px 6px;border-bottom:3px solid #ced8de;color:#587181;font-size:15px;font-weight:700}nav button[aria-pressed=true]{border-color:#f3b700;color:#093451}@container(max-width:700px){article{display:block;border-radius:18px}figure{min-height:0;height:clamp(175px,55cqw,255px)}figure:after{width:100%;height:5px;top:auto;bottom:0;background:#ffca29;clip-path:none}img{height:100%;max-height:clamp(165px,52cqw,245px);width:95%;margin:0}section{padding:21px}h3{font-size:23px;margin:9px 0 15px}nav button{font-size:12px;padding:10px 2px}a{margin-top:17px;padding:13px 16px}}</style><main aria-label="Ofertas de la semana"><header><h2>Ofertas de la <span>semana</span></h2><button class="stop"></button></header><article><figure><img alt=""></figure><section><div class="label"></div><h3></h3><del></del><div class="money"><strong></strong><b></b></div><small></small><a>Ver oferta</a></section></article><nav aria-label="Elegir oferta"></nav></main>';const f=e=>o(g,e),u=e=>"$"+e.toLocaleString("es-AR",{maximumFractionDigits:2});let x,h=0,w=matchMedia("(prefers-reduced-motion: reduce)").matches,v=!1;const y=f(".stop"),k=f("article"),z=d.map((e,n)=>{const o=t.createElement("button");return o.innerHTML="<i>0"+(n+1)+"</i>",o.append(e.tag),o.onclick=()=>{S(n),C()},f("nav").append(o),o});function S(e){h=e;const t=d[e],n=t.old-t.now;f("img").src=t.photo,f("img").alt=t.name,f("h3").textContent=t.name,f(".label").textContent=t.category||"Oferta especial",f("del").textContent=u(t.old),f("strong").textContent=u(t.now),f("b").textContent=Math.round(100*n/t.old)+"% OFF",f("small").textContent="Ahorrás "+u(n),f("a").href=t.url,z.forEach((t,n)=>t.setAttribute("aria-pressed",String(e===n)))}function C(){clearTimeout(x),y.textContent=w?"Reanudar":"Pausar",w||!v||t.hidden||(x=setTimeout(()=>{S((h+1)%d.length),C()},8e3))}y.onclick=()=>{w=!w,C()};const L=new IntersectionObserver(([e])=>{v=e.intersectionRatio>=.35,C()},{threshold:[0,.35]});window.SLofertasStop=()=>{clearTimeout(x);L.disconnect();m.remove();[a,r].forEach(e=>e.style.cssText="")};S(0);r.before(m);[a,r].forEach(e=>e.style.setProperty("display","none","important"));L.observe(m);C()}()})();
+(()=>{
+"use strict";
+
+const D=document;
+if(location.pathname!=="/")return;
+
+const section=D.querySelector("#ns-section-product-list_1797563994013");
+if(!section)return;
+
+const list=section.querySelector(".products-list-slider");
+if(!list)return;
+
+const heading=[...section.querySelectorAll("h1,h2,h3,h4,div")]
+.find(e=>/ofertas? de la semana/i.test(e.textContent.trim()));
+
+if(!heading)return;
+
+const kit={
+ name:"Kit Renová tu Casa · 3 Látex Cremar + Accesorios",
+ photo:"https://dcdn-us.mitiendanube.com/stores/008/569/152/products/kitlatex-ef7f91c3aaef204e7617983020194943-640-0.webp",
+ old:40000,
+ now:34000,
+ url:"/productos/kit-renova-tu-casa-3-latex-cremar/",
+ category:"Hogar y obra"
+};
+
+const cards=[...list.querySelectorAll(".product-item")];
+
+const luce=cards.map(card=>{
+
+ const link=card.querySelector('a[href*="/productos/"]');
+ const img=card.querySelector("img");
+ const name=card.innerText||"";
+
+ if(!link||!img||!/luce/i.test(name))return null;
+
+ const numbers=[...card.innerText.matchAll(/\$ ?[\d.]+/g)]
+ .map(x=>Number(x[0].replace(/\D/g,"")));
+
+ if(numbers.length<2)return null;
+
+ return{
+  name:"Kit Impermeabilizante Luce 20 kg + Rodillo + Pincel",
+  photo:img.currentSrc||img.src,
+  old:numbers[0],
+  now:numbers[1],
+  url:link.href,
+  category:"Impermeabilización"
+ };
+
+}).find(Boolean);
+
+if(!luce)return;
+
+const offers=[kit,luce];
+
+const box=D.createElement("div");
+box.id="spectroline-ofertas-rotativas";
+
+box.innerHTML=`
+<style>
+#spectroline-ofertas-rotativas{
+width:100%;
+max-width:1060px;
+margin:25px auto 40px;
+font-family:Arial,sans-serif;
+color:#fff
+}
+
+.sr-card{
+display:grid;
+grid-template-columns:46% 54%;
+background:linear-gradient(120deg,#105575,#062a44);
+border-radius:24px;
+overflow:hidden;
+box-shadow:0 14px 32px #082d4930;
+min-height:390px
+}
+
+.sr-photo{
+background:#fff;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:25px
+}
+
+.sr-photo img{
+width:100%;
+height:340px;
+object-fit:contain
+}
+
+.sr-info{
+padding:40px 7%;
+display:flex;
+flex-direction:column;
+justify-content:center
+}
+
+.sr-category{
+color:#ffd044;
+font-size:12px;
+font-weight:bold;
+letter-spacing:2px;
+text-transform:uppercase
+}
+
+.sr-title{
+font-size:clamp(25px,3vw,38px);
+line-height:1.1;
+margin:15px 0 22px
+}
+
+.sr-old{
+color:#c4d5dc;
+text-decoration:line-through;
+font-size:18px
+}
+
+.sr-price{
+font-size:clamp(38px,5vw,54px);
+font-weight:800;
+margin:4px 0
+}
+
+.sr-discount{
+display:inline-block;
+background:#8eeac7;
+color:#073f36;
+padding:7px 10px;
+border-radius:7px;
+font-size:14px;
+font-weight:bold
+}
+
+.sr-save{
+color:#abf0d7;
+font-weight:bold;
+margin-top:10px
+}
+
+.sr-buy{
+display:block;
+background:#ffca29;
+color:#052d46;
+text-decoration:none;
+padding:16px 20px;
+border-radius:10px;
+font-weight:bold;
+margin-top:25px;
+text-align:center
+}
+
+.sr-dots{
+display:flex;
+gap:8px;
+margin-top:15px
+}
+
+.sr-dot{
+flex:1;
+border:0;
+border-bottom:3px solid #ced8de;
+background:none;
+padding:10px;
+color:#587181;
+font-weight:bold;
+cursor:pointer
+}
+
+.sr-dot.active{
+border-color:#f3b700;
+color:#093451
+}
+
+@media(max-width:700px){
+
+.sr-card{
+display:block;
+min-height:0
+}
+
+.sr-photo{
+height:240px;
+padding:12px
+}
+
+.sr-photo img{
+height:220px
+}
+
+.sr-info{
+padding:24px
+}
+
+.sr-title{
+font-size:25px
+}
+
+.sr-price{
+font-size:36px
+}
+
+}
+</style>
+
+<div class="sr-card">
+<div class="sr-photo">
+<img>
+</div>
+
+<div class="sr-info">
+<div class="sr-category"></div>
+<h2 class="sr-title"></h2>
+<div class="sr-old"></div>
+<div class="sr-price"></div>
+<div class="sr-discount"></div>
+<div class="sr-save"></div>
+<a class="sr-buy">Ver oferta</a>
+</div>
+</div>
+
+<div class="sr-dots"></div>
+`;
+
+list.style.display="none";
+section.appendChild(box);
+
+const img=box.querySelector(".sr-photo img");
+const category=box.querySelector(".sr-category");
+const title=box.querySelector(".sr-title");
+const oldPrice=box.querySelector(".sr-old");
+const price=box.querySelector(".sr-price");
+const discount=box.querySelector(".sr-discount");
+const save=box.querySelector(".sr-save");
+const buy=box.querySelector(".sr-buy");
+const dots=box.querySelector(".sr-dots");
+
+let current=0;
+let timer;
+
+function money(value){
+return "$"+value.toLocaleString("es-AR");
+}
+
+function show(index){
+current=index;
+
+const item=offers[index];
+const ahorro=item.old-item.now;
+const porcentaje=Math.round(ahorro*100/item.old);
+
+img.src=item.photo;
+img.alt=item.name;
+category.textContent=item.category;
+title.textContent=item.name;
+oldPrice.textContent="Por separado "+money(item.old);
+price.textContent=money(item.now);
+discount.textContent=porcentaje+"% OFF";
+save.textContent="Ahorrás "+money(ahorro);
+buy.href=item.url;
+
+[...dots.children].forEach((dot,i)=>{
+dot.classList.toggle("active",i===index)
+});
+}
+
+function rotate(){
+clearTimeout(timer);
+timer=setTimeout(()=>{
+show((current+1)%offers.length);
+rotate();
+},8000);
+}
+
+offers.forEach((item,index)=>{
+const dot=document.createElement("button");
+dot.className="sr-dot";
+dot.textContent="0"+(index+1)+"  "+
+(index===0?"Renová tu casa":"Kit Luce");
+dot.onclick=()=>{
+show(index);
+rotate();
+};
+dots.appendChild(dot);
+});
+
+show(0);
+rotate();
+
+})();
