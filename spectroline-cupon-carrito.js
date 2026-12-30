@@ -1,4 +1,3 @@
-
 (() => {
   'use strict';
 
@@ -115,9 +114,7 @@
 
     .sr-cp-progress-fill {
       height: 100%;
-      background: linear-gradient(
-        90deg,#198754,#42b883
-      );
+      background: linear-gradient(90deg,#198754,#42b883);
       border-radius: 20px;
       transition: width .35s ease;
     }
@@ -198,7 +195,7 @@
 
     const totalEl = findVisible(
       '.js-cart-total.js-cart-saved-shipping'
-    );
+    ) || findVisible('.js-cart-total');
 
     const container = findVisible(
       '.js-cart-total-container'
@@ -208,13 +205,19 @@
       '.sr-coupon-preview'
     );
 
-    if (!subtotalEl || !totalEl || !container) {
+    if (!subtotalEl || !container) {
       panel?.remove();
       return;
     }
 
     const subtotal = parseMoney(subtotalEl.innerText);
-    const total = parseMoney(totalEl.innerText);
+    const totalLeido = parseMoney(totalEl?.innerText);
+    const totalDisponible =
+      Number.isFinite(totalLeido) && totalLeido >= subtotal;
+
+    const total = totalDisponible
+      ? totalLeido
+      : subtotal;
 
     if (!Number.isFinite(subtotal) ||
         !Number.isFinite(total) ||
@@ -311,6 +314,7 @@
     const state = [
       subtotal,
       total,
+      totalDisponible,
       hasKit,
       identified,
       hasPromotion,
@@ -418,7 +422,9 @@
 
         <div class="sr-cp-row sr-cp-total">
           <span>
-            Total estimado<br>con cupón:
+            ${totalDisponible
+              ? 'Total estimado<br>con cupón:'
+              : 'Productos con cupón<br>(sin envío):'}
           </span>
 
           <strong class="sr-cp-price">
@@ -521,7 +527,7 @@
     update();
 
     console.log(
-      'Spectroline: simulador de cupón V3 instalado.'
+      'Spectroline: simulador de cupón V4 instalado.'
     );
   }
 
